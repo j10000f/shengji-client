@@ -1,0 +1,128 @@
+/* Overrides are limited to the English interface with parallel Chinese terms. */
+html[data-gameplay-terminology="bilingual"] {
+  --font-sans: "DM Sans", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+.gameplay-label {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  white-space: nowrap;
+  line-height: 1.15;
+}
+
+.gameplay-label-hanzi {
+  font-size: .9em;
+  font-weight: 500;
+  letter-spacing: .035em;
+}
+
+html[data-gameplay-terminology="bilingual"] ._noTrump_17dun_107 .gameplay-label {
+  align-items: center;
+  gap: 1px;
+  font-size: 10px;
+}
+
+html[data-gameplay-terminology="bilingual"] ._noTrump_17dun_107 > ._crown_17dun_114 {
+  flex: none;
+}
+
+html[data-gameplay-terminology="bilingual"] :is(
+  ._summary_4621p_78, ._choiceTitle_4621p_182, ._team_1k8w4_98,
+  ._team_1oh0s_245, ._scoreLabel_fws5k_61, ._label_g7663_150,
+  ._nextDealer_g7663_151
+) {
+  white-space: normal;
+  text-wrap: balance;
+  line-height: 1.4;
+  letter-spacing: normal;
+}
+
+html[data-gameplay-terminology="bilingual"] ._column_1k8w4_19 {
+  max-width: 420px;
+}
+
+html[data-gameplay-terminology="bilingual"] ._bot_1k8w4_47 {
+  gap: 8px;
+  padding-block: 14px;
+}
+
+html[data-gameplay-terminology="bilingual"] ._who_1k8w4_78 {
+  gap: 10px;
+}
+
+html[data-gameplay-terminology="bilingual"] ._rank_1k8w4_65 {
+  gap: 6px;
+  padding-inline: 8px;
+  line-height: 1.4;
+}
+
+html[data-gameplay-terminology="bilingual"] ._menuItem_ki4to_19 {
+  min-height: 42px;
+}
+
+html[data-gameplay-terminology="bilingual"] :is(._submit_4621p_101, ._dockButton_akysr_35) {
+  height: auto;
+  padding-block: 10px;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+html[data-gameplay-terminology="bilingual"] ._scoreLabel_fws5k_61 {
+  text-transform: none;
+}
+
+html[data-gameplay-terminology="bilingual"] ._scoreTray_fws5k_46 {
+  gap: clamp(10px, 1.4vw, 20px);
+}
+
+html[data-gameplay-terminology="bilingual"] ._instruction_akysr_67 {
+  max-width: min(640px, calc(100vw - 32px));
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+html[data-gameplay-terminology="bilingual"] ._instruction_akysr_67[data-warning="true"] {
+  border-radius: 12px;
+}
+
+html[data-gameplay-terminology="bilingual"] :is(._label_1bjae_200, ._fillLabel_1bjae_205) {
+  font-size: 12px;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+html[data-gameplay-terminology="bilingual"] ._ring_1bjae_3[data-on-board] :is(._label_1bjae_200, ._fillLabel_1bjae_205) {
+  font-size: 15px;
+}
+
+@media (max-width: 450px) {
+  html[data-gameplay-terminology="bilingual"] ._column_1k8w4_19 {
+    gap: 16px;
+  }
+
+  html[data-gameplay-terminology="bilingual"] ._bot_1k8w4_47 {
+    flex-wrap: wrap;
+  }
+
+  html[data-gameplay-terminology="bilingual"] ._who_1k8w4_78 {
+    flex-basis: 155px;
+  }
+
+  html[data-gameplay-terminology="bilingual"] ._rank_1k8w4_65 {
+    margin-left: auto;
+    font-size: 12px;
+  }
+
+  html[data-gameplay-terminology="bilingual"] ._team_1oh0s_245 {
+    max-width: 116px;
+    font-size: 10px;
+  }
+
+  html[data-gameplay-terminology="bilingual"] ._scoreLabel_fws5k_61 {
+    max-width: 80px;
+    font-size: 10px;
+  }
+}

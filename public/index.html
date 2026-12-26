@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <base href="/">
+    <script>
+      window.__SHENGJI_BASE_PATH__ = "/";
+      const mirrorParams = new URLSearchParams(location.search);
+      const mirrorRoute = mirrorParams.get('__route');
+      if (mirrorRoute !== null) {
+        const target = new URL(window.__SHENGJI_BASE_PATH__ + mirrorRoute, location.origin);
+        if (target.origin === location.origin && target.pathname.startsWith(window.__SHENGJI_BASE_PATH__)) {
+          history.replaceState(null, '', target.pathname + target.search + target.hash);
+        }
+      }
+    </script>
+    <meta name="shengji-convex-url" content="https://elegant-boar-707.convex.cloud">
+    <meta name="shengji-convex-site-url" content="https://elegant-boar-707.convex.site">
+
+    <link rel="shortcut icon" href="assets/cards-icon.png" />
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- The table is already dark; stops browser auto-dark from repainting card faces. -->
+    <meta name="color-scheme" content="dark" />
+    <title>Shengji · local mirror</title>
+    <meta name="robots" content="noindex" />
+    <meta
+      name="description"
+      content="Join your friends for a game of Tractor or Finding Friends. Open the room in your browser and pick a name to play."
+    />
+    <meta property="og:site_name" content="Shengji.io" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Join my table · Shengji 升级" />
+    <meta
+      property="og:description"
+      content="Tap to join the table in your browser. No app or account needed."
+    />
+    <meta
+      property="og:image"
+      content="https://game.shengji.io/api/invite-image"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="A Shengji (升级) table with an open seat"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&display=swap"
+      rel="stylesheet"
+    />
+    <script type="module" crossorigin src="assets/index-BNgIl2kF.js"></script>
+    <link rel="stylesheet" crossorigin href="assets/index-yp0eEsvI.css">
+      <link rel="stylesheet" href="assets/terminology.css">
+      <link rel="stylesheet" href="assets/history.css">
+  </head>
+  <body style="margin: 0; background-color: #131720; color: #f2f4f8">
+    <div id="shengji-canvas"></div>
+  </body>
+</html>

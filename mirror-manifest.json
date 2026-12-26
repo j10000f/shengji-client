@@ -1,0 +1,60 @@
+{
+  "origin": "https://game.shengji.io",
+  "files": {
+    "/assets/Room-DND2P5kG.js": {
+      "source": "reference/code/Room-DND2P5kG.js",
+      "bytes": 197106,
+      "sha256": "b770f4518fe82f1cd0c7f3111a23b22fe4e520b73cca6a953bd6ba9117ebb3ff"
+    },
+    "/assets/NameField-DycKlmPN.js": {
+      "source": "https://game.shengji.io/assets/NameField-DycKlmPN.js",
+      "bytes": 176652,
+      "sha256": "33ce7e04b09e7e3a6a041cd2c6a5948e6783f84b19ef628209bc38406c08f65f"
+    },
+    "/assets/apple-touch-icon.png": {
+      "source": "https://game.shengji.io/assets/apple-touch-icon.png",
+      "bytes": 9814,
+      "sha256": "5cf2b7ad5a41dfcb3ccd88de7299ebab73ae58772659f49ebbb26c26c39e3c84"
+    },
+    "/assets/cards-icon.png": {
+      "source": "https://game.shengji.io/assets/cards-icon.png",
+      "bytes": 5086,
+      "sha256": "add7e24c81e7ed49dbc01f94a75955b276dbe9811de226ad37eb7b4cae3252f3"
+    },
+    "/assets/index-BNgIl2kF.js": {
+      "source": "reference/code/index-BNgIl2kF.js",
+      "bytes": 505237,
+      "sha256": "d73e149fc21ef4e0bcbe4bcc62c3fbe405da16bf335741c645e0d4ddc9a5046f"
+    },
+    "/assets/NameField-D9AsE6lz.css": {
+      "source": "https://game.shengji.io/assets/NameField-D9AsE6lz.css",
+      "bytes": 5859,
+      "sha256": "f77aba0c8763df434c31af2dcf00e9d85612e387bd2fe6d33dfd92c7da953656"
+    },
+    "/assets/NewTable--GYKq4kw.js": {
+      "source": "https://game.shengji.io/assets/NewTable--GYKq4kw.js",
+      "bytes": 12664,
+      "sha256": "cec502cd64c8e57aa329e083c115cc7ba016ef8191f8fc3fb99232927f296e02"
+    },
+    "/assets/NewTable-DIodFL_n.css": {
+      "source": "https://game.shengji.io/assets/NewTable-DIodFL_n.css",
+      "bytes": 7510,
+      "sha256": "ab0bdcf9ae5a385550bfeb056c4b1dc28dd541c5e03c053c2253fb3da6d1c65c"
+    },
+    "/assets/Room-CzQc4wp8.css": {
+      "source": "https://game.shengji.io/assets/Room-CzQc4wp8.css",
+      "bytes": 126131,
+      "sha256": "80bd5ed69b0eb6a37f05944d795817982511a2f68149dab051fc2c5d968a0217"
+    },
+    "/assets/index-yp0eEsvI.css": {
+      "source": "https://game.shengji.io/assets/index-yp0eEsvI.css",
+      "bytes": 6693,
+      "sha256": "7663db2cd554023a0f0db7944f42b3255782fd39ad54700e81f802da3278cda9"
+    },
+    "/index.html": {
+      "source": "https://game.shengji.io/new",
+      "bytes": 2158,
+      "sha256": "5835e253b7f0339d48205a788d4f170f2abbf73f2b11688c09cf7499f00fbffa"
+    }
+  }
+}
