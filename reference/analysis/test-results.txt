@@ -1,0 +1,17 @@
+PASS | single trump / retain ordinary trump | {"valid":false,"code":"MUST_PLAY_ALL_OF_SUIT","reason":"Play all 1 of your cards in the led suit"}
+PASS | single trump / retain trump value | {"valid":false,"code":"INVALID_CARD_STRUCTURE","reason":"Invalid card selection"}
+PASS | single trump / retain joker | {"valid":false,"code":"INVALID_CARD_STRUCTURE","reason":"Invalid card selection"}
+PASS | single trump / retain multiple trumps | {"valid":false,"code":"MUST_PLAY_ALL_OF_SUIT","reason":"Play all 1 of your cards in the led suit"}
+PASS | single trump / play other printed-suit trump value | {"valid":true}
+PASS | single trump / play joker | {"valid":true}
+PASS | single trump / genuinely void | {"valid":true}
+PASS | pair trump / retain last trump | {"valid":false,"code":"MUST_PLAY_ALL_OF_SUIT","reason":"Play all 1 of your cards in the led suit"}
+PASS | pair trump / play last trump plus filler | {"valid":true}
+PASS | pair trump / discard when holding two different trumps | {"valid":false,"code":"INVALID_CARD_STRUCTURE","reason":"Invalid card selection"}
+PASS | pair trump / play both single trumps | {"valid":true}
+PASS | triple trump / discard when holding two trumps | {"valid":false,"code":"INVALID_CARD_STRUCTURE","reason":"Invalid card selection"}
+PASS | triple trump / play two trumps plus filler | {"valid":true}
+PASS | ordinary spades lead / void in effective spades, retain trump after earlier trump played | {"valid":true}
+PASS | hypothetical incorrectly flagged heart / accepted as void | {"valid":true}
+PASS | same heart with correct flag / cannot discard | {"valid":false,"code":"MUST_PLAY_ALL_OF_SUIT","reason":"Play all 1 of your cards in the led suit"}
+16/16 expected outcomes reproduced.

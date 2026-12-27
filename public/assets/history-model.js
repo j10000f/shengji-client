@@ -96,6 +96,7 @@ export function recordPublicSnapshot(previous, { room, game, round: raw, expecte
   const next = clone(previous || emptyHistory(room));
   next.gameStatus = text(game?.status) || next.gameStatus;
   const id = idOf(raw);
+  const gameHasResult = ["round-complete", "game-complete"].includes(game?.status);
   let round = next.rounds.find((entry) => entry.id === id);
   if (round?.finished && raw.status !== "complete") return previous;
   if (!round) {
@@ -105,7 +106,7 @@ export function recordPublicSnapshot(previous, { room, game, round: raw, expecte
     const finished = raw.status === "complete";
     round = {
       id, gameId: text(raw.gameId), matchId: text(game?.publicMatchId),
-      number: Math.max(1, (number(game?.numRoundsPlayed) || 0) + (finished ? 0 : 1)),
+      number: Math.max(1, (number(game?.numRoundsPlayed) || 0) + (finished && gameHasResult ? 0 : 1)),
       players: {}, order: [], status: raw.status, finished: false, interrupted: false,
       expectedHandSize: number(expectedHandSize), tricksCompleted: 0, tricks: [],
       declarations: [], friends: [], revealedKitty: [], startedRecordingAt: now,
@@ -114,14 +115,22 @@ export function recordPublicSnapshot(previous, { room, game, round: raw, expecte
     next.rounds.push(round);
   }
   const players = playersOf(raw, game);
+  // The room's levels may change after the round. Preserve each participant's
+  // starting level so an old summary cannot silently acquire a later level.
+  for (const [playerId, player] of Object.entries(players)) player.level = round.players[playerId]?.level ?? player.level;
   round.players = { ...round.players, ...players };
   round.order = raw.playerOrder.filter((value) => typeof value === "string");
   round.status = round.finished ? "complete" : text(raw.status);
   round.finished ||= raw.status === "complete";
   round.expectedHandSize ??= number(expectedHandSize);
   round.tricksCompleted = Math.max(round.tricksCompleted, number(raw.tricksCompleted) || 0);
-  round.trumpSuit = text(raw.trumpSuit);
-  round.trumpValue = text(raw.trumpValue);
+  const declarationNumber = number(raw.numTrumpDeclarations) || 0;
+  const olderDeclaration = declarationNumber < (round.declarationCount || 0);
+  if (!olderDeclaration) {
+    round.trumpSuit = text(raw.trumpSuit);
+    round.trumpValue = text(raw.trumpValue);
+    round.declarerId = text(raw.trumpDeclarerId);
+  }
   round.dealerId = text(raw.zhuangJia);
   round.findingFriends = raw.isFindingFriendsMode === true;
   round.score = number(raw.score?.points) ?? number(raw.score);
@@ -131,11 +140,12 @@ export function recordPublicSnapshot(previous, { room, game, round: raw, expecte
   round.attackingTeamWonLastTrick = bool(raw.attackingTeamWonLastTrick);
   round.kittyMultiplier = number(raw.diPaiMultiplier);
   round.levelChanges = publicLevelChanges(raw.levelChanges);
-  const declarationNumber = number(raw.numTrumpDeclarations) || 0;
-  if (raw.trumpDeclarerId && raw.trumpSuit && declarationNumber > 0 &&
-      !round.declarations.some((entry) => entry.number === declarationNumber)) {
-    round.declarations.push({ number: declarationNumber, playerId: text(raw.trumpDeclarerId),
-      suit: text(raw.trumpSuit), count: number(raw.numCardsDeclared), cards: cards(raw.trumpDeclarationCards) });
+  if (!olderDeclaration && raw.trumpDeclarerId && raw.trumpSuit && declarationNumber > 0) {
+    const declaration = { number: declarationNumber, playerId: text(raw.trumpDeclarerId),
+      suit: text(raw.trumpSuit), count: number(raw.numCardsDeclared), cards: cards(raw.trumpDeclarationCards) };
+    const existing = round.declarations.find((entry) => entry.number === declarationNumber);
+    if (existing) Object.assign(existing, declaration);
+    else round.declarations.push(declaration);
     round.declarations.sort((a, b) => a.number - b.number);
   }
   round.declarationCount = Math.max(round.declarationCount || 0, declarationNumber);
@@ -155,8 +165,21 @@ export function recordPublicSnapshot(previous, { room, game, round: raw, expecte
   }
   if (round.finished) {
     round.revealedKitty = cards(raw.revealedDipai || raw.revealedDiPai);
-    round.finalLevels = Object.fromEntries(Object.entries(game?.levels || {})
-      .filter(([, value]) => RANKS.includes(String(value))));
+    // Public round and game queries can arrive separately. Snapshot the room's
+    // result only when its completed-round counter matches this round, and only
+    // once: later level edits / new rounds are not this round's advancement.
+    const sameGame = !game?.publicGameId || !round.gameId || game.publicGameId === round.gameId;
+    if (round.resultRecordedAt == null && sameGame && gameHasResult && game.numRoundsPlayed === round.number) {
+      const finalLevels = Object.fromEntries(Object.entries(game.levels || {})
+        .filter(([playerId, value]) => round.players[playerId] && RANKS.includes(String(value)))
+        .map(([playerId, value]) => [playerId, String(value)]));
+      if (Object.keys(finalLevels).length) {
+        round.finalLevels = finalLevels;
+        round.nextDealerId = text(game.nextZhuangJia);
+        round.matchComplete = game.status === "game-complete";
+        round.resultRecordedAt = now;
+      }
+    }
   }
   // Game heartbeats must not generate recorder renders or storage writes.
   if (previous && JSON.stringify(previous) === JSON.stringify(next)) return previous;
@@ -179,6 +202,28 @@ export function seatsFor(round) {
 
 export function seatForPlayer(round, id) {
   return seatsFor(round).find((seat) => seat.playerIds.includes(id));
+}
+
+export function declarerFor(round) {
+  // Older saved recordings did not include a separate declarerId field.
+  return round.declarerId === undefined ? round.declarations?.at(-1)?.playerId || null : round.declarerId;
+}
+
+export function advancementFor(round) {
+  if (!round.finished) return [];
+  return seatsFor(round).map((seat) => {
+    const playerId = [...seat.playerIds].reverse().find((id) => round.finalLevels?.[id] !== undefined) || seat.playerIds.at(-1);
+    const from = String(round.players[playerId]?.level ?? ""), to = String(round.finalLevels?.[playerId] ?? "");
+    const validFrom = RANKS.includes(from), validTo = RANKS.includes(to);
+    const observedChange = round.levelChanges?.[playerId];
+    const change = validFrom && validTo ? RANKS.indexOf(from) - RANKS.indexOf(to) :
+      Number.isInteger(observedChange) ? observedChange : null;
+    return { seat, from: validFrom ? from : null, to: validTo ? to : null, change };
+  });
+}
+
+export function formatAdvancement(entry) {
+  return `${entry.from || "?"} → ${entry.to || "?"}${entry.change === null ? "" : ` (${entry.change > 0 ? "+" : ""}${entry.change})`}`;
 }
 
 export function formatCard(c, notation = "bridge") {
@@ -252,6 +297,7 @@ export function formatGameSummary(history, { notation = "bridge" } = {}) {
     lines.push("", `ROUND ${round.number} · 第${round.number}局 [${round.id}]`,
       `Status: ${round.finished ? "Complete (结束)" : round.interrupted ? "Interrupted/redealt (中断/重新发牌)" : "In progress (对局中)"}`,
       `Mode: ${round.findingFriends ? "Finding Friends (找朋友)" : "Shengji (升级)"}; level (级数): ${round.trumpValue || "?"}; trump (主牌): ${trump}; dealer (庄家): ${label(round.dealerId)}`);
+    lines.push(`Trump declarer (亮主者): ${declarerFor(round) ? label(declarerFor(round)) : "Not recorded"}`);
     if (round.gameId) lines.push(`Game: ${round.gameId}`);
     for (const seat of seats) {
       const player = round.players[seat.playerIds.at(-1)];
@@ -262,6 +308,8 @@ export function formatGameSummary(history, { notation = "bridge" } = {}) {
       lines.push(`Result: ${round.attackingTeamWon === null ? "Unknown" : round.attackingTeamWon ? "Attacking team wins (闲家获胜)" : "Defending team wins (庄家方获胜)"}`);
       if (round.levelChanges) lines.push(`Level changes (级数变化): ${JSON.stringify(round.levelChanges)}`);
       if (Object.keys(round.finalLevels || {}).length) lines.push(`Final levels (最终级数): ${Object.entries(round.finalLevels).map(([id, value]) => `${label(id)}=${value}`).join(", ")}`);
+      lines.push(`Next dealer (下局庄家): ${round.nextDealerId ? label(round.nextDealerId) : round.matchComplete ? "Match complete" : round.resultRecordedAt != null ? "Not assigned" : "Not recorded"}`, "Advancement (升级):");
+      for (const entry of advancementFor(round)) lines.push(`  ${entry.seat.label}: ${formatAdvancement(entry)}`);
     }
     lines.push("Declarations (亮主):");
     if (!round.declarations.length) lines.push("  None observed.");

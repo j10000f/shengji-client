@@ -42,10 +42,15 @@ def fixture(completed, current=0, finished=False):
                  "suit": ["spades", "hearts", "diamonds", "clubs"][index], "value": "A" if number == 1 else "K"}
                  for copy in range(2)]} for index, key in enumerate(ids)]
 
-    return {"room": "history-fixture", "game": {"status": "round-complete" if finished else "playing", "players": players},
+    return {"room": "history-fixture", "game": {"status": "round-complete" if finished else "playing", "players": players,
+            "publicGameId": "fixture-game", "numRoundsPlayed": 1 if finished else 0,
+            "nextZhuangJia": "south" if finished else "north",
+            "levels": {key: "3" if finished and index % 2 == 0 else "2" for index, key in enumerate(ids)}},
             "expectedHandSize": 4, "round": {"id": "fixture-round", "gameId": "fixture-game", "players": players,
             "playerOrder": ids, "status": "complete" if finished else "playing", "trumpSuit": "hearts", "trumpValue": "2",
             "zhuangJia": "north", "trickLeaderId": "east", "tricksCompleted": completed, "score": 40,
+            "trumpDeclarerId": "east", "numTrumpDeclarations": 1, "numCardsDeclared": 1,
+            "levelChanges": {key: 1 if index % 2 == 0 else 0 for index, key in enumerate(ids)} if finished else None,
             "currentTrickPlays": plays(completed + 1)[:current], "lastCompletedTrickPlays": plays(completed) if completed else [],
             "revealedDipai": [{"uniqueId": "kitty", "suit": "clubs", "value": "5"}] if finished else [],
             "attackingTeamWon": False if finished else None, "diPaiMultiplier": 2 if finished else None,
@@ -76,6 +81,7 @@ def main():
             assert panel.evaluate("element => !element.closest('._room_1ihxw_4')"), "History should be outside native room style/stacking constraints"
             expect(page.get_by_test_id("history-tricks").locator("tbody tr")).to_have_count(1)
             expect(page.get_by_test_id("history-hands-tab")).to_have_count(0)
+            expect(page.get_by_test_id("history-declarer").locator("dd")).to_have_text("E")
             expect(panel.locator("img")).to_have_count(0)
             page.screenshot(path=str(artifacts / "history-live-desktop.png"), full_page=True)
             page.get_by_test_id("history-copy").click()
@@ -105,6 +111,8 @@ def main():
             expect(page.get_by_test_id("history-hands")).to_be_visible()
             expect(panel.locator(".history-hand")).to_have_count(4)
             expect(panel.locator(".history-hand").first).to_contain_text("AAKK")
+            expect(page.get_by_test_id("history-next-dealer").locator("dd")).to_have_text("S")
+            expect(page.get_by_test_id("history-advancement")).to_contain_text("2 → 3 (+1)")
             box = panel.bounding_box()
             assert box["x"] == 0 and box["y"] == 0 and box["width"] == 390 and box["height"] == 844, box
             replay_link = page.get_by_test_id("history-replay-link")
@@ -166,6 +174,8 @@ def main():
             replay.on("request", lambda request: requests.append(request.url))
             replay.goto(replay_url, wait_until="networkidle")
             expect(replay.get_by_test_id("replay-hand")).to_have_count(4)
+            expect(replay.get_by_test_id("replay-round-result")).to_contain_text("Dealer (庄家): N · Declarer (亮主者): E · Next dealer (下局庄家): S")
+            expect(replay.get_by_test_id("replay-hand").nth(1)).to_contain_text("Trump declarer")
             expect(replay.locator('.replay-hand [data-card-kind="replay"]')).to_have_count(16)
             expect(replay.get_by_label("Replay position")).to_have_value("0")
             replay.keyboard.press("Space")

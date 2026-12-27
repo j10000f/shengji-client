@@ -10,6 +10,9 @@ body { margin: 0; background: #131720; color: #f2f4f8; font-family: "DM Sans", "
 .replay-app button:disabled { opacity: .35; cursor: default; }
 .replay-app :is(button,select,input):focus-visible { outline: 2px solid #d6b265; outline-offset: 3px; }
 .replay-status, .replay-partial { padding: 10px 14px; border-radius: 8px; background: #d6b26513; color: #ecd09a; font-size: 12px; }
+.replay-round-result { margin: 12px 0 18px; padding: 12px 14px; border: 1px solid #65718744; border-radius: 10px; color: #a8b5c8; font-size: 12px; line-height: 1.6; }
+.replay-round-result summary { cursor: pointer; color: #ecd09a; }
+.replay-round-result ul { display: flex; flex-wrap: wrap; gap: 10px 24px; margin: 10px 0 0; padding: 0; list-style: none; }
 .replay-table { display: grid; grid-template-columns: minmax(180px,1fr) minmax(320px,1.7fr) minmax(180px,1fr); grid-template-rows: auto minmax(270px,1fr) auto; gap: 16px; align-items: center; min-height: 630px; padding: 22px; border: 1px solid #65718733; border-radius: 36px; background: #191f2b; }
 .replay-hand { min-width: 0; padding: 12px 14px; border: 1px solid #65718744; border-radius: 14px; background: #111720b3; }
 .replay-hand[data-active] { border-color: #d6b265aa; box-shadow: 0 0 0 2px #d6b26513; }

@@ -124,6 +124,44 @@ async function main() {
   assert.equal(roundCoverage(takeover.rounds[0]).hands[1].length, 2);
   assert.match(formatGameSummary(takeover), /bob \/ <script>Trump<\/script>/);
   console.log('PASS: changing occupants retains a single stable seat and its recorded cards');
+
+  const startingLevels = { alice: '2', bob: '2', carol: '2', david: '2' };
+  const completedLevels = { alice: '4', bob: '2', carol: '4', david: '2' };
+  const game = (fields = {}) => ({ status: 'playing', publicGameId: 'game-one', numRoundsPlayed: 0,
+    players, levels: startingLevels, nextZhuangJia: 'alice', ...fields });
+  let roles = record(emptyHistory('fixture-room'), snapshot(raw({ trumpDeclarerId: 'bob' }), { game: game() }), 600);
+  assert.equal(roles.rounds[0].dealerId, 'alice');
+  assert.equal(roles.rounds[0].declarerId, 'bob', 'Trump declarer and assigned dealer are separate roles');
+  roles = record(roles, snapshot(raw({ trumpDeclarerId: 'carol', trumpSuit: 'clubs', numTrumpDeclarations: 2 }), { game: game() }), 601);
+  roles = record(roles, snapshot(raw({ trumpDeclarerId: 'carol', trumpSuit: 'clubs', numTrumpDeclarations: 2,
+    numCardsDeclared: 2, trumpDeclarationCards: [mkCard('c1', 'clubs', '2'), mkCard('c2', 'clubs', '2')] }), { game: game() }), 602);
+  assert.equal(roles.rounds[0].declarations.at(-1).count, 2, 'A changed declaration must refresh even when its counter is unchanged');
+  roles = record(roles, snapshot(raw({ trumpDeclarerId: 'bob', numTrumpDeclarations: 1 }), { game: game() }), 603);
+  assert.equal(roles.rounds[0].declarerId, 'carol', 'An older declaration snapshot cannot undo an overcall');
+  const finished = raw({ status: 'complete', trumpDeclarerId: 'carol', trumpSuit: 'clubs', numTrumpDeclarations: 2,
+    numCardsDeclared: 2, trumpDeclarationCards: [mkCard('c1', 'clubs', '2'), mkCard('c2', 'clubs', '2')],
+    score: 20, attackingTeamWon: false, levelChanges: { alice: 2, bob: 0, carol: 2, david: 0 } });
+  roles = record(roles, snapshot(finished, { game: game() }), 604);
+  assert.equal(roles.rounds[0].resultRecordedAt, undefined, 'A completed round must wait for matching game results');
+  roles = record(roles, snapshot(finished, { game: game({ status: 'round-complete', numRoundsPlayed: 1,
+    levels: completedLevels, nextZhuangJia: 'carol' }) }), 605);
+  assert.equal(roles.rounds[0].nextDealerId, 'carol');
+  assert.deepEqual(roles.rounds[0].finalLevels, completedLevels);
+  assert.equal(roles.rounds[0].resultRecordedAt, 605);
+  roles = record(roles, snapshot(finished, { game: game({ status: 'round-complete', numRoundsPlayed: 1,
+    levels: { alice: 'K' }, nextZhuangJia: 'david' }) }), 606);
+  assert.deepEqual(roles.rounds[0].finalLevels, completedLevels, 'Manual edits between rounds must not rewrite the previous result');
+  assert.equal(roles.rounds[0].nextDealerId, 'carol');
+  assert.match(formatGameSummary(roles), /Trump declarer \(亮主者\): S/);
+  assert.match(formatGameSummary(roles), /Next dealer \(下局庄家\): S/);
+  assert.match(formatGameSummary(roles), /N: 2 → 4 \(\+2\)/);
+  const capped = structuredClone(roles.rounds[0]);
+  capped.players.alice.level = 'K'; capped.finalLevels.alice = 'A'; capped.levelChanges.alice = 3;
+  assert.equal(model.advancementFor(capped)[0].change, 1, 'Displayed advancement reflects the actual capped level change');
+  const lateCompletion = record(emptyHistory('fixture-room'), snapshot(raw({ id: 'late-completion', status: 'complete' }),
+    { game: game({ numRoundsPlayed: 1 }) }), 607);
+  assert.equal(lateCompletion.rounds[0].number, 2, 'A round-complete snapshot can arrive before its game counter advances');
+  console.log('PASS: declarer, dealer, and next dealer remain distinct; reinforcement updates and advancement results survive stale snapshots and level edits');
 }
 
 main().catch(error => { console.error(error); process.exitCode = 1; });

@@ -35,6 +35,8 @@ jobs:
         run: node scripts/test_history.cjs
       - name: Check replay reconstruction and compressed URL data
         run: node scripts/test_replay.cjs
+      - name: Check native declaration and team logic
+        run: node scripts/test_game_roles.cjs
       - name: Build static frontend
         env:
           PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}

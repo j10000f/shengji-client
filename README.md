@@ -27,6 +27,11 @@ Python is used only during the build and local development.
 3. Run the included **Deploy static frontend to GitHub Pages** workflow, or push
    another commit to `main`.
 
+The workflow file must be committed at `.github/workflows/jekyll-gh-pages.yml`.
+It builds the game with Python and publishes `public/`; Jekyll is not required.
+When uploading through GitHub's web interface, include this hidden `.github/`
+directory explicitly, and replace any default Jekyll workflow with this file.
+
 The workflow uses Pages metadata to select the base path for either a project
 site (`/Shengji/`), an account site (`/`), or a custom domain. It deploys only
 `public/`, excluding the investigation archive and development scripts. The
@@ -71,7 +76,7 @@ python3 server.py --directory .build/pages --base-path /Shengji/ --pages --port 
 | `public/` | Generated site, ready for a static host |
 | `server.py` | Local static server with SPA and Pages emulation |
 | `scripts/smoke_test.py` | Optional browser checks |
-| `.github/workflows/pages.yml` | GitHub Pages build and deployment |
+| `.github/workflows/jekyll-gh-pages.yml` | GitHub Pages build and deployment |
 
 The build applies small, checked patches to the pinned minified frontend: the
 router basename, Vite preload paths, root-page navigation, invitation URLs, and
@@ -135,6 +140,25 @@ can leave gaps; these are marked, and missing cards or moves are never guessed.
 Live history does not reconstruct hidden hands. Completed hands describe the
 cards held **after kitty discard**, rather than the original pre-kitty deal.
 
+### Declarer, dealer, and advancement
+
+The **trump declarer (亮主者)** and **dealer (庄家)** are separate roles. When no
+dealer has been assigned, the final declarer becomes dealer. When the previous
+round already assigned a dealer, another player can declare the trump suit
+without taking over that role. Advancement follows the round's winning team;
+declaring alone does not award levels. See the [original game's rules](https://www.shengji.io/rules).
+
+Summaries and replays show these roles separately, plus the recorded next dealer
+and each player's starting/final level. The recorder waits for matching round
+results before saving final levels, then preserves them against later level
+edits or new rounds. Declaration changes refresh even if the public counter
+stays the same. Older recordings may lack these fields and show unknown values.
+
+Actual declaration acceptance, scoring, level awards, and next-dealer rotation
+run on the remote backend. The local client displays those decisions. Offline
+regressions exercise the original client's declaration eligibility, acting-player
+submission, and team selection; they do not verify the missing server code.
+
 ## Verify
 
 Browser checks require the optional development dependency and Chrome/Chromium:
@@ -163,6 +187,7 @@ node reference/analysis/run-validator-tests.cjs
 node scripts/test_terminology.cjs
 node scripts/test_history.cjs
 node scripts/test_replay.cjs
+node scripts/test_game_roles.cjs
 ```
 
 For deterministic browser checks of all three notations, round-end summaries,

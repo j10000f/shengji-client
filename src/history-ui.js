@@ -1,4 +1,4 @@
-import { formatCard, formatGameSummary, formatHolding, formatPlay, roundCoverage, seatsFor, seatForPlayer } from "./history-model.js";
+import { advancementFor, declarerFor, formatAdvancement, formatCard, formatGameSummary, formatHolding, formatPlay, roundCoverage, seatsFor, seatForPlayer } from "./history-model.js";
 import { getHistorySnapshot, readHistoryNotation, readHistoryPreference, subscribeHistory, writeHistoryPreference } from "./history-store.js";
 import { tableAtPlay } from "./replay-model.js";
 import { createReplayLink } from "./replay-codec.js";
@@ -216,9 +216,19 @@ export function createHistoryPanel(React, jsx, Card, createPortal = (node) => no
               h("div", null, h("dt", null, term("Trump", "主牌")), h("dd", null,
                 ["big_joker", "small_joker"].includes(round.trumpSuit) ? "NT · 无主" : suitTitles.find(([suit]) => suit === round.trumpSuit)?.[1] || "—", ` · ${round.trumpValue || "?"}`)),
               h("div", null, h("dt", null, term("Dealer", "庄家")), h("dd", null, seatName(round, round.dealerId))),
+              h("div", { "data-testid": "history-declarer" }, h("dt", null, term("Declarer", "亮主者")), h("dd", null, seatName(round, declarerFor(round)))),
+              round.finished && h("div", { "data-testid": "history-next-dealer" }, h("dt", null, term("Next dealer", "下局庄家")), h("dd", null,
+                round.nextDealerId ? seatName(round, round.nextDealerId) : round.matchComplete ? "Match complete" : round.resultRecordedAt != null ? "Not assigned" : "Not recorded")),
               h("div", null, h("dt", null, term("Points", "得分")), h("dd", null, round.score ?? "—"))),
+            round.dealerId && declarerFor(round) && round.dealerId !== declarerFor(round) && h("p", { className: "history-note" },
+              "The trump declarer (亮主者) sets the suit. An already assigned dealer (庄家) keeps that role."),
             round.finished && h("p", { className: "history-result" },
               round.attackingTeamWon === null ? "Round complete · 本局结束" : round.attackingTeamWon ? "Attacking team wins · 闲家获胜" : "Defending team wins · 庄家方获胜"),
+            round.finished && h("section", { className: "history-advancement", "data-testid": "history-advancement" },
+              h("h3", null, term("Level advancement", "级数变化")),
+              h("dl", null, advancementFor(round).map((entry) => h("div", { key: entry.seat.position },
+                h("dt", null, `${entry.seat.label} · ${entry.seat.name}`), h("dd", null, formatAdvancement(entry))))),
+              round.resultRecordedAt == null && h("p", { className: "history-note" }, "Final room levels and next dealer (下局庄家) were not recorded with this round's result. Unknown values are shown as ?.")),
             h("p", { className: coverage?.missingTricks.length || (round.finished && !coverage.complete) ? "history-warning" : "history-note" },
               coverage?.missingTricks.length ? `Missing tricks (轮): ${coverage.missingTricks.join(", ")}. Unknown plays will not be guessed.` :
                 round.finished ? coverage.complete ? "All tricks (轮) recorded" : "Partial record. Some cards may remain unknown." :

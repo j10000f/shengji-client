@@ -2,7 +2,7 @@ import { R as React, G as DOM } from "./index-BNgIl2kF.js";
 import { MirrorCardFace as Card } from "./Room-DND2P5kG.js";
 import { decodeReplay } from "./replay-codec.js";
 import { replayFrame } from "./replay-model.js";
-import { formatCard, seatForPlayer } from "./history-model.js";
+import { advancementFor, declarerFor, formatAdvancement, formatCard, seatForPlayer } from "./history-model.js";
 
 const h = (tag, props, ...children) => React.createElement(tag, props, ...children.flat());
 const glyphs = { spades: "♠", hearts: "♥", diamonds: "♦", clubs: "♣" };
@@ -94,11 +94,16 @@ function ReplayApp() {
       } }, "Copy replay link")),
     status && h("p", { className: "replay-status", role: "status" }, status),
     !frame.complete && h("p", { className: "replay-partial", role: "status" }, "Partial recording. All known cards are shown; other cards remain unknown. Missing moves are not invented."),
+    h("details", { className: "replay-round-result", "data-testid": "replay-round-result" },
+      h("summary", null, `Dealer (庄家): ${label(round.dealerId)} · Declarer (亮主者): ${label(declarerFor(round))} · Next dealer (下局庄家): ${round.nextDealerId ? label(round.nextDealerId) : round.matchComplete ? "match complete" : round.resultRecordedAt != null ? "not assigned" : "not recorded"}`),
+      h("p", null, "The trump declarer (亮主者) may differ from an already assigned dealer (庄家). These are the recorded round roles and final levels."),
+      h("ul", null, advancementFor(round).map((entry) => h("li", { key: entry.seat.position }, `${entry.seat.label} · ${entry.seat.name}: ${formatAdvancement(entry)}`)))),
     h("section", { className: "replay-table", "data-players": frame.seats.length, "aria-label": "Table with all hands revealed" },
       frame.seats.map((seat, index) => h("article", { key: seat.position, className: "replay-hand", "data-seat": index,
         "data-active": next?.seat === seat.position || undefined, "data-testid": "replay-hand" },
         h("header", null, h("strong", null, seat.label), h("span", null, seat.name), h("small", null, `${frame.hands[seat.position].length}${frame.complete ? "" : "+?"}`)),
         round.dealerId && seat.playerIds.includes(round.dealerId) && h("p", { className: "replay-role" }, "Dealer · 庄家"),
+        declarerFor(round) && seat.playerIds.includes(declarerFor(round)) && h("p", { className: "replay-role" }, "Trump declarer · 亮主者"),
         h(Pictures, { cards: frame.hands[seat.position] }),
         frame.hands[seat.position].length === 0 && h("p", { className: "replay-empty-hand" }, frame.complete ? "—" : "Other cards unknown"))),
       h("section", { className: "replay-center", "aria-label": "Current trick" },

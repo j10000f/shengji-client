@@ -55,6 +55,11 @@
 .history-note, .history-empty, .history-legend { color: #9faec3; font-size: 12px; }
 .history-warning { padding: 9px 10px; border: 1px solid #d6b26544; border-radius: 8px; color: #ecd09a; background: #d6b2650b; font-size: 12px; }
 .history-result { color: #85c7a2; font-weight: 600; }
+.history-advancement { margin: 14px 0; padding: 12px; border: 1px solid #66748a44; border-radius: 10px; }
+.history-advancement h3 { margin: 0 0 10px; font-size: 12px; color: #a8b5c8; }
+.history-advancement dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin: 0; }
+.history-advancement dt { color: #9faec3; font-size: 11px; overflow-wrap: anywhere; }
+.history-advancement dd { margin: 3px 0 0; color: #ecd09a; font-size: 14px; font-variant-numeric: tabular-nums; }
 .history-tabs { display: flex; gap: 5px; margin: 12px 0; padding: 3px; width: fit-content; border-radius: 10px; background: #0f151e; }
 .history-tabs button { padding: 7px 12px; border: 0; border-radius: 7px; background: transparent; color: #9faec3; font: 600 12px var(--font-sans, sans-serif); cursor: pointer; }
 .history-tabs button[aria-pressed="true"] { background: #d6b26522; color: #ecd09a; }
